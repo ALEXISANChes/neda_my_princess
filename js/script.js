@@ -832,3 +832,56 @@ window.addEventListener('touchmove', (e) => {
   const touch = e.touches[0]; // Obtenemos el primer dedo en la pantalla
   createTrailHeart(touch.clientX, touch.clientY);
 });
+
+/* =========================================================
+   15. PANTALLA DE LOGIN (CONTRASEÑA)
+   ========================================================= */
+const loginScreen = document.getElementById('login-screen');
+const passwordInput = document.getElementById('password-input');
+const loginBtn = document.getElementById('login-btn');
+const loginError = document.getElementById('login-error');
+
+// 👇 AQUÍ PONES LA CONTRASEÑA. Formato: DDMM (Ej: 7 de diciembre = "0712")
+const correctPassword = "0712"; 
+
+// Comprobar si ya se logueó en esta sesión (para no pedirla cada vez que recargue)
+if (sessionStorage.getItem('galaxia_logged') === 'true') {
+  loginScreen.classList.add('hidden');
+}
+
+function checkPassword() {
+  const input = passwordInput.value.trim();
+  
+  if (input === correctPassword) {
+    // Contraseña correcta
+    loginError.textContent = "";
+    loginScreen.classList.add('hidden');
+    
+    // Guardamos en la sesión del navegador para que no vuelva a pedirla
+    sessionStorage.setItem('galaxia_logged', 'true');
+    
+    // Opcional: Reproducir música automáticamente al entrar
+    setTimeout(() => {
+      initAudioContext();
+      music.play().catch(() => {});
+    }, 500);
+
+  } else {
+    // Contraseña incorrecta
+    loginError.textContent = "Fecha incorrecta. ¡Pista: es un día muy especial! 🎂";
+    passwordInput.classList.add('shake');
+    passwordInput.value = '';
+    
+    setTimeout(() => {
+      passwordInput.classList.remove('shake');
+    }, 400);
+  }
+}
+
+// Eventos para activar el botón
+loginBtn.addEventListener('click', checkPassword);
+
+// Para que funcione también si presiona "Enter"
+passwordInput.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') checkPassword();
+});
