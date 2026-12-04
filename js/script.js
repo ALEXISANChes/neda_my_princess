@@ -856,15 +856,21 @@ function checkPassword() {
     // Contraseña correcta
     loginError.textContent = "";
     loginScreen.classList.add('hidden');
-    
-    // Guardamos en la sesión del navegador para que no vuelva a pedirla
     sessionStorage.setItem('galaxia_logged', 'true');
     
-    // Opcional: Reproducir música automáticamente al entrar
-    setTimeout(() => {
-      initAudioContext();
-      music.play().catch(() => {});
-    }, 500);
+    // 👇 LA MAGIA PARA MÓVILES ESTÁ AQUÍ 👇
+    // 1. Inicializamos el audio INMEDIATAMENTE (sin setTimeout)
+    initAudioContext();
+    
+    // 2. Si el navegador lo suspendió por seguridad, lo despertamos
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    
+    // 3. Le damos play
+    music.play().catch((err) => {
+      console.log("El móvil bloqueó el audio automático. El usuario debe darle play.", err);
+    });
 
   } else {
     // Contraseña incorrecta
